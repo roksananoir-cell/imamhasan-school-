@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت نظرسنجی</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#111827;--gold:#C5A66A;--ivory:#F2F0EB;--muted:#c9c5bb;--panel:#1b2434;--line:#4b4a43}
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:var(--navy);color:var(--ivory);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+.container{max-width:1180px;margin:auto}
+header{padding:10px 2px 18px;border-bottom:1px solid var(--gold);margin-bottom:20px;text-align:center}
+.eyebrow{color:var(--gold);font-size:12px;margin:0}
+h1{font-size:25px;color:var(--ivory);margin:3px 0}
+h2{font-size:18px;color:var(--gold);margin:0 0 16px}
+h3{font-size:16px;color:var(--gold);margin:18px 0 8px}
+.muted{color:var(--muted);font-size:13px;margin:0}
+.card{background:linear-gradient(145deg,#263247,#1b2434);border:1px solid #c5a66a99;border-radius:17px;padding:22px;margin:18px 0;box-shadow:0 14px 30px #0007,inset 0 1px 0 #ffffff12}
+input,select,button{font:inherit;padding:12px;border-radius:10px;margin:5px 0}
+input,select{background:var(--navy);color:var(--ivory);border:1px solid #777267;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{background:var(--gold);color:var(--navy);border:1px solid var(--gold);font-weight:bold;cursor:pointer;transition:.18s}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0}
+.stat{background:linear-gradient(145deg,#f2f0eb,#dcd6ca);color:var(--navy);border:1px solid var(--gold);border-radius:14px;padding:17px;text-align:center;font-size:13px;box-shadow:0 9px 18px #0005,inset 0 1px 0 #fff}
+.number{font-size:30px;color:var(--navy);font-weight:bold;margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1;min-width:145px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.field label{display:block;color:var(--muted);font-size:13px;margin:5px 2px}
+.result-count{color:var(--gold);font-weight:bold;margin:12px 0}
+.secondary{background:var(--ivory);color:var(--navy);border-color:var(--ivory)}
+.danger{background:var(--navy);color:var(--ivory);border-color:var(--gold)}
+.response{background:linear-gradient(145deg,#202b3d,#111827);border:1px solid #c5a66a88;border-radius:14px;padding:18px;margin:14px 0;line-height:2;overflow-wrap:anywhere;box-shadow:0 9px 20px #0006,inset 0 1px 0 #ffffff10}
+.response h3{margin-top:0}
+.response p{margin:7px 0;color:var(--ivory);white-space:pre-wrap}
+.response strong{color:var(--gold)}
+#message,#loginMessage{color:var(--gold);line-height:2}
+.login-mark{width:88px;height:88px;border:2px solid var(--gold);border-radius:50%;overflow:hidden;background:var(--ivory);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 8px 20px #0007,inset 0 0 0 4px #c5a66a30}.login-mark img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.header-logo{width:76px;height:76px;object-fit:cover;background:var(--ivory);border:2px solid var(--gold);border-radius:50%;display:block;margin:0 auto 12px;box-shadow:0 7px 18px #0006}
+@media(max-width:600px){body{padding:11px}.card{padding:15px}h1{font-size:21px}.actions button{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<img class="header-logo" src="school-logo.jpg" alt="لوگوی مدرسه">
+<p class="eyebrow">سامانه رسمی دریافت بازخورد</p>
+<h1>پنل مدیریت نظرسنجی</h1>
+<p class="muted">مدرسه امام حسن عسکری (ع)</p>
+</header>
+<section id="loginBox" class="card">
+<div class="login-mark"><img src="school-logo.jpg" alt="لوگوی مدرسه امام حسن عسکری (ع)"></div>
+<h2>ورود مدیر مدرسه</h2>
+<input id="email" type="email" placeholder="ایمیل مدیر" autocomplete="username">
+<input id="password" type="password" placeholder="رمز عبور" autocomplete="current-password">
+<button id="loginButton" onclick="login()">ورود به پنل</button>
+<p id="loginMessage" aria-live="polite"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card">
+<div class="actions">
+<button onclick="loadResponses()">به‌روزرسانی اطلاعات</button>
+<button onclick="exportCSV()">دریافت فایل CSV</button>
+<button onclick="logout()" class="danger">خروج از حساب</button>
+</div>
+<p id="message" aria-live="polite"></p>
+</div>
+<div class="grid">
+<div class="stat">تعداد کل پاسخ‌ها<div class="number" id="total">۰</div></div>
+<div class="stat">تعداد کلاس‌های مدرسه<div class="number" id="classes">۱۹</div></div>
+<div class="stat">تعداد معلم‌ها<div class="number" id="teachers">۱۸</div></div>
+<div class="stat">نتایج فیلترشده<div class="number" id="filteredCount">۰</div></div>
+</div>
+<div class="card">
+<h2>جست‌وجو و فیلتر پاسخ‌ها</h2>
+<div class="filters">
+<div class="field"><label for="search">جست‌وجو</label><input id="search" placeholder="نام ولی، کلاس، معلم یا متن پاسخ..." oninput="render()"></div>
+<div class="field"><label for="levelFilter">پایه</label><select id="levelFilter" onchange="onLevelChange()"><option value="">همه پایه‌ها</option><option value="بهشت">بهشت</option><option value="جنت">جنت</option><option value="فردوس">فردوس</option></select></div>
+<div class="field"><label for="classFilter">کلاس</label><select id="classFilter" onchange="onClassChange()"><option value="">همه کلاس‌ها</option></select></div>
+<div class="field"><label for="teacherFilter">نام معلم</label><select id="teacherFilter" onchange="render()"><option value="">همه معلم‌ها</option></select></div>
+<div class="field"><label for="dateFrom">از تاریخ</label><input id="dateFrom" type="date" onchange="render()"></div>
+<div class="field"><label for="dateTo">تا تاریخ</label><input id="dateTo" type="date" onchange="render()"></div>
+</div>
+<div class="actions"><button onclick="clearFilters()" class="secondary">پاک‌کردن همه فیلترها</button><button onclick="render()">اعمال فیلترها</button></div>
+<p id="filterSummary" class="result-count"></p>
+</div>
+<div class="card"><h2>پاسخ‌های ثبت‌شده</h2><div id="results"></div></div>
+</section>
+</div>
+<script>
+const SUPABASE_URL="https://uvvkorcaxkruswcdqxvz.supabase.co";
+const SUPABASE_KEY="sb_publishable_LtXBcvCgi93Q3VBoS4MVGg_p0sBPXps";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let allRows=[];
+const classTeachers={
+ "بهشت ۱":"خانم محمودی","بهشت ۲":"خانم رباطی","بهشت ۳":"خانم دادگر","بهشت ۴":"خانم صادقی","بهشت ۵":"خانم مرادعلی",
+ "جنت ۱":"خانم زارعی","جنت ۲":"خانم سوری","جنت ۳":"خانم چوپان کاره","جنت ۴":"خانم بخشی","جنت ۵":"خانم میرزاخانی","جنت ۶":"خانم طبرزدی","جنت ۷":"خانم زارعی",
+ "فردوس ۱":"خانم مهر آرا","فردوس ۲":"خانم صانعی","فردوس ۳":"خانم جلیلی","فردوس ۴":"خانم احمدپور","فردوس ۵":"خانم توکلی","فردوس ۶":"خانم حسین زاده","فردوس ۷":"خانم فتحی"
+};
+const allClasses=Object.keys(classTeachers);
+const allTeachers=[...new Set(Object.values(classTeachers))];
+function el(id){return document.getElementById(id)}
+function msg(id,text){el(id).textContent=text}
+function normalize(value){return String(value??"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g," ").trim()}
+async function login(){
+ const email=el("email").value.trim(),password=el("password").value,button=el("loginButton");
+ if(!email||!password){msg("loginMessage","ایمیل و رمز عبور را وارد کن.");return}
+ button.disabled=true;msg("loginMessage","در حال بررسی اطلاعات...");
+ try{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showDashboard()}
+ catch(error){msg("loginMessage","خطا در ورود: "+error.message)}
+ finally{button.disabled=false}
+}
+async function showDashboard(){el("loginBox").classList.add("hidden");el("dashboard").classList.remove("hidden");updateStats();updateFilters();await loadResponses()}
+async function logout(){await db.auth.signOut();allRows=[];el("dashboard").classList.add("hidden");el("loginBox").classList.remove("hidden");el("password").value="";msg("loginMessage","از حساب خارج شدی.");updateStats()}
+async function loadResponses(){
+ msg("message","در حال دریافت پاسخ‌ها...");
+ const {data,error}=await db.from("survey_responses").select("*").order("created_at",{ascending:false});
+ if(error){msg("message","خطا در دریافت اطلاعات: "+error.message);return}
+ allRows=data||[];updateStats();updateFilters();render();msg("message","اطلاعات با موفقیت دریافت شد.")
+}
+function updateStats(){el("total").textContent=allRows.length;el("classes").textContent=allClasses.length;el("teachers").textContent=allTeachers.length}
+function fillSelect(id,values,label,selectedValue=""){
+ const select=el(id);select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=label;select.appendChild(first);
+ values.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.appendChild(option)});
+ select.value=values.includes(selectedValue)?selectedValue:""
+}
+function getClassesForLevel(){const level=el("levelFilter").value;return level?allClasses.filter(name=>name.startsWith(level)):allClasses}
+function getTeachersForSelection(){const selectedClass=el("classFilter").value,classes=getClassesForLevel();if(selectedClass&&classTeachers[selectedClass])return [classTeachers[selectedClass]];return [...new Set(classes.map(name=>classTeachers[name]))]}
+function updateClassOptions(){const old=el("classFilter").value;fillSelect("classFilter",getClassesForLevel(),"همه کلاس‌ها",old)}
+function updateTeacherOptions(){const old=el("teacherFilter").value;fillSelect("teacherFilter",getTeachersForSelection(),"همه معلم‌ها",old)}
+function updateFilters(){updateClassOptions();updateTeacherOptions()}
+function onLevelChange(){updateClassOptions();updateTeacherOptions();render()}
+function onClassChange(){updateTeacherOptions();render()}
+function getFilteredRows(){
+ const search=normalize(el("search").value),level=el("levelFilter").value,selectedClass=el("classFilter").value,selectedTeacher=el("teacherFilter").value,from=el("dateFrom").value,to=el("dateTo").value;
+ return allRows.filter(row=>{
+  const rowClass=String(row.class_name||""),rowTeacher=String(row.teacher_name||"");
+  if(level&&!normalize(rowClass).startsWith(normalize(level)))return false;
+  if(selectedClass&&normalize(rowClass)!==normalize(selectedClass))return false;
+  if(selectedTeacher&&normalize(rowTeacher)!==normalize(selectedTeacher))return false;
+  if(search&&!normalize(JSON.stringify(row)).includes(search))return false;
+  if(from||to){
+   if(!row.created_at)return false;const date=new Date(row.created_at);if(Number.isNaN(date.getTime()))return false;
+   const localDate=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+   if(from&&localDate<from)return false;if(to&&localDate>to)return false;
+  }
+  return true
+ })
+}
+function clearFilters(){["search","levelFilter","classFilter","teacherFilter","dateFrom","dateTo"].forEach(id=>el(id).value="");updateFilters();render()}
+function answerText(obj){if(!obj||typeof obj!=="object")return "—";return Object.entries(obj).map(([key,value])=>key+": "+(typeof value==="object"?JSON.stringify(value):String(value))).join("\n")}
+function addLine(parent,label,value){const p=document.createElement("p"),strong=document.createElement("strong");strong.textContent=label+": ";p.appendChild(strong);p.appendChild(document.createTextNode(String(value??"—")));parent.appendChild(p)}
+function addAnswer(parent,label,obj){const h=document.createElement("h3");h.textContent=label;parent.appendChild(h);const p=document.createElement("p");p.textContent=answerText(obj);parent.appendChild(p)}
+function render(){
+ const rows=getFilteredRows(),root=el("results");el("filteredCount").textContent=rows.length;el("filterSummary").textContent="نمایش "+rows.length+" پاسخ از مجموع "+allRows.length+" پاسخ";root.innerHTML="";
+ if(!rows.length){root.textContent="پاسخی با این مشخصات پیدا نشد.";return}
+ rows.forEach((row,index)=>{
+  const div=document.createElement("article");div.className="response";const title=document.createElement("h3");title.textContent="پاسخ شماره "+(index+1);div.appendChild(title);
+  addLine(div,"تاریخ",row.created_at?new Date(row.created_at).toLocaleString("fa-IR"):"—");addLine(div,"نام ولی",row.parent_name||"ثبت نشده");addLine(div,"کلاس",row.class_name);addLine(div,"معلم",row.teacher_name);
+  addAnswer(div,"ارزیابی معلم",row.teacher_answers);addAnswer(div,"ارزیابی کلاس آنلاین",row.online_answers);
+  addLine(div,"نقاط قوت",row.strengths);addLine(div,"مشکلات",row.problems);addLine(div,"پیشنهادها",row.suggestions);addLine(div,"توضیحات",row.comments);root.appendChild(div)
+ })
+}
+function exportCSV(){
+ const rows=getFilteredRows();if(!rows.length){msg("message","پاسخی برای خروجی وجود ندارد.");return}
+ const headers=["تاریخ","نام ولی","کلاس","معلم","پاسخ‌های معلم","پاسخ‌های آنلاین","نقاط قوت","مشکلات","پیشنهادها","توضیحات"];
+ const values=rows.map(row=>[row.created_at,row.parent_name,row.class_name,row.teacher_name,JSON.stringify(row.teacher_answers),JSON.stringify(row.online_answers),row.strengths,row.problems,row.suggestions,row.comments]);
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv="\uFEFF"+[headers,...values].map(row=>row.map(quote).join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="survey-responses.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await showDashboard()})();
+</script>
+</body>
+</html>

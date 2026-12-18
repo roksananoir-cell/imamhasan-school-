@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم نظرسنجی اولیا | مدرسه امام حسن عسکری (ع)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#111827;--gold:#C5A66A;--ivory:#F2F0EB;--muted:#716f69;--line:#d8d2c6;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:radial-gradient(ellipse at top,#263247 0,var(--navy) 58%);color:var(--ivory);font-family:Tahoma,Arial,sans-serif;line-height:2}
+.container{max-width:820px;margin:18px auto;background:#182234;border:1px solid var(--gold);border-radius:22px;overflow:hidden;box-shadow:0 28px 70px #0009,inset 0 1px 0 #ffffff16}
+.top{background:var(--navy);color:var(--ivory);padding:28px 24px;text-align:center;border-bottom:3px solid var(--gold)}
+.crest{width:94px;height:94px;margin:0 auto 14px;border:2px solid var(--gold);border-radius:50%;overflow:hidden;background:var(--ivory);display:grid;place-items:center;box-shadow:0 8px 22px #0007,inset 0 0 0 4px #c5a66a30}.crest img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+h1{font-size:22px;margin:0 0 6px;color:var(--ivory)}
+.subtitle{color:var(--gold);font-size:14px}
+.content{padding:clamp(18px,4vw,34px);background:#182234}
+.intro{margin:0 0 20px;color:var(--muted);font-size:14px}
+label,.question{display:block;margin:14px 0 6px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--gold);border-radius:10px;font:inherit;background:var(--ivory);color:var(--navy);outline:none;box-shadow:0 4px 10px #0003}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c5a66a2b}
+input[readonly]{background:#e9e5dc;color:#555}
+textarea{min-height:95px;resize:vertical}
+h2{font-size:17px;color:var(--gold);margin:30px 0 12px;padding:12px 15px;border:1px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,#263247,#111827);box-shadow:0 8px 18px #0005}
+.section-note{font-size:12px;color:var(--muted);margin:-5px 0 12px}
+.question-group{padding:14px 16px;margin:14px 0;border:1px solid #c5a66a99;border-radius:15px;background:linear-gradient(145deg,#263247,#1a2435);color:var(--ivory);box-shadow:0 9px 20px #0006,inset 0 1px 0 #ffffff12}
+.question{margin:0 0 9px;font-size:14px;color:var(--gold)}
+.choice{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:3px 7px 3px 0;padding:4px 9px;border:1px solid #c5a66a88;border-radius:20px;background:#111827;color:var(--ivory);font-weight:normal;font-size:11px;line-height:1.5;cursor:pointer;box-shadow:0 3px 8px #0004}
+.choice input{width:13px;height:13px;min-width:13px;accent-color:var(--gold);margin:0}
+button{width:100%;margin-top:24px;padding:14px;background:linear-gradient(145deg,#263247,#111827);color:var(--ivory);border:1px solid var(--gold);border-radius:11px;font:inherit;font-weight:bold;cursor:pointer;transition:.2s;box-shadow:0 9px 20px #0007}
+button:hover{background:#202b3e}
+button:disabled{opacity:.6;cursor:wait}
+#status{text-align:center;margin-top:14px;font-weight:bold;font-size:14px}
+.bottom{padding:14px 20px;text-align:center;background:#111827;color:#c9c5bb;font-size:11px;border-top:1px solid var(--gold)}
+@media(max-width:520px){body{padding:10px}.container{margin:4px auto}.top{padding:22px 16px}.content{padding:14px}h1{font-size:19px}.choice{margin:3px 4px 3px 0;padding:4px 7px;font-size:10px}.question-group{padding:12px}.crest{width:84px;height:84px}}
+</style>
+</head>
+<body>
+<main class="container">
+<header class="top">
+  <div class="crest"><img src="school-logo.jpg" alt="لوگوی مدرسه امام حسن عسکری (ع)"></div>
+  <h1>فرم نظرسنجی اولیا</h1>
+  <div class="subtitle">مدرسه امام حسن عسکری (ع)</div>
+</header>
+<div class="content">
+  <p class="intro">ولی گرامی، لطفاً با پاسخ‌گویی دقیق به پرسش‌ها، ما را در بهبود کیفیت آموزش یاری فرمایید.</p>
+  <form id="surveyForm">
+    <label for="parentName">نام و نام خانوادگی ولی (اختیاری)</label>
+    <input id="parentName" type="text" placeholder="نام ولی">
+    <label for="className">کلاس دانش‌آموز</label>
+    <select id="className" required><option value="">انتخاب کلاس</option></select>
+    <label for="teacherName">نام معلم</label>
+    <input id="teacherName" type="text" readonly required placeholder="پس از انتخاب کلاس نمایش داده می‌شود">
+
+    <h2>بخش اول: ارزیابی عملکرد معلم</h2>
+    <p class="section-note">برای هر عبارت، یکی از گزینه‌ها را انتخاب فرمایید.</p>
+    <div id="teacherQuestions"></div>
+    <h2>بخش دوم: ارزیابی کلاس‌های آنلاین</h2>
+    <p class="section-note">نظر خود را درباره کیفیت برگزاری کلاس‌ها ثبت کنید.</p>
+    <div id="onlineQuestions"></div>
+    <h2>بخش سوم: نظرات و پیشنهادها</h2>
+    <label for="strengths">نقاط قوت آموزش و عملکرد معلم</label>
+    <textarea id="strengths" placeholder="نظر خود را بنویسید"></textarea>
+    <label for="problems">مشکلات و چالش‌های موجود</label>
+    <textarea id="problems" placeholder="نظر خود را بنویسید"></textarea>
+    <label for="suggestions">پیشنهادهای شما برای بهتر شدن آموزش</label>
+    <textarea id="suggestions" placeholder="پیشنهاد خود را بنویسید"></textarea>
+    <label for="comments">سایر توضیحات (اختیاری)</label>
+    <textarea id="comments" placeholder="در صورت تمایل بنویسید"></textarea>
+    <button id="submitBtn" type="submit">ثبت و ارسال نظرسنجی</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+</div>
+<footer class="bottom">سامانه نظرسنجی مدرسه امام حسن عسکری (ع)</footer>
+</main>
+<script>
+const SUPABASE_URL = "https://uvvkorcaxkruswcdqxvz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LtXBcvCgi93Q3VBoS4MVGg_p0sBPXps";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const classes = {
+ "بهشت ۱":"خانم محمودی","بهشت ۲":"خانم رباطی","بهشت ۳":"خانم دادگر","بهشت ۴":"خانم صادقی","بهشت ۵":"خانم مرادعلی",
+ "جنت ۱":"خانم زارعی","جنت ۲":"خانم سوری","جنت ۳":"خانم چوپان کاره","جنت ۴":"خانم بخشی","جنت ۵":"خانم میرزاخانی","جنت ۶":"خانم طبرزدی","جنت ۷":"خانم زارعی",
+ "فردوس ۱":"خانم مهر آرا","فردوس ۲":"خانم صانعی","فردوس ۳":"خانم جلیلی","فردوس ۴":"خانم احمدپور","فردوس ۵":"خانم توکلی","فردوس ۶":"خانم حسین زاده","فردوس ۷":"خانم فتحی"
+};
+const classSelect=document.getElementById("className");
+const teacherInput=document.getElementById("teacherName");
+Object.keys(classes).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;classSelect.appendChild(option)});
+classSelect.addEventListener("change",()=>{teacherInput.value=classes[classSelect.value]||""});
+const choices=["عالی","خوب","متوسط","ضعیف"];
+const teacherItems=[
+"معلم مطالب درسی را به‌خوبی توضیح می‌دهد.",
+"معلم با دانش‌آموزان برخورد مناسب و محترمانه دارد.",
+"معلم به پرسش‌های دانش‌آموزان پاسخ می‌دهد.",
+"معلم تکالیف و تمرین‌ها را به‌موقع بررسی می‌کند.",
+"معلم در پیگیری وضعیت تحصیلی دانش‌آموزان تلاش می‌کند."
+];
+const onlineItems=[
+"برگزاری کلاس‌های آنلاین منظم و طبق برنامه است.",
+"کیفیت صدا و تصویر کلاس‌ها مناسب است.",
+"زمان کلاس‌ها برای یادگیری کافی است.",
+"دانش‌آموز امکان پرسیدن سؤال و مشارکت در کلاس را دارد.",
+"محتوای آموزشی ارائه‌شده قابل فهم و مفید است."
+];
+function createQuestions(containerId,items,prefix){
+ const container=document.getElementById(containerId);
+ items.forEach((question,index)=>{
+  const group=document.createElement("div");group.className="question-group";
+  const heading=document.createElement("div");heading.className="question";heading.textContent=(index+1)+". "+question;group.appendChild(heading);
+  choices.forEach(choice=>{
+   const label=document.createElement("label");label.className="choice";
+   const radio=document.createElement("input");radio.type="radio";radio.name=prefix+"_"+index;radio.value=choice;radio.required=true;
+   const span=document.createElement("span");span.textContent=choice;label.append(radio,span);group.appendChild(label);
+  });
+  container.appendChild(group);
+ });
+}
+createQuestions("teacherQuestions",teacherItems,"teacher");
+createQuestions("onlineQuestions",onlineItems,"online");
+function collectAnswers(items,prefix){
+ const result={};
+ items.forEach((question,index)=>{
+  const selected=document.querySelector(`input[name="${prefix}_${index}"]:checked`);
+  result[question]=selected?selected.value:"";
+ });
+ return result;
+}
+document.getElementById("surveyForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const status=document.getElementById("status"),button=document.getElementById("submitBtn");
+ if(!classSelect.value||!teacherInput.value){status.style.color="#8d3945";status.textContent="لطفاً کلاس را انتخاب کنید.";return}
+ button.disabled=true;button.textContent="در حال ثبت پاسخ‌ها...";status.textContent="";
+ const payload={
+  parent_name:document.getElementById("parentName").value.trim()||null,
+  class_name:classSelect.value,teacher_name:teacherInput.value,
+  teacher_answers:collectAnswers(teacherItems,"teacher"),
+  online_answers:collectAnswers(onlineItems,"online"),
+  strengths:document.getElementById("strengths").value.trim(),
+  problems:document.getElementById("problems").value.trim(),
+  suggestions:document.getElementById("suggestions").value.trim(),
+  comments:document.getElementById("comments").value.trim()
+ };
+ try{
+  const {error}=await db.from("survey_responses").insert([payload]);if(error)throw error;
+  status.style.color="#111827";status.textContent="نظرسنجی شما با موفقیت ثبت شد. از همراهی شما سپاسگزاریم.";
+  document.getElementById("surveyForm").reset();teacherInput.value="";
+ }catch(error){
+  console.error(error);status.style.color="#8d3945";status.textContent="ثبت پاسخ‌ها انجام نشد. لطفاً اتصال اینترنت را بررسی و دوباره تلاش کنید.";
+ }finally{button.disabled=false;button.textContent="ثبت و ارسال نظرسنجی"}
+});
+</script>
+</body>
+</html>
